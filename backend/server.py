@@ -248,7 +248,8 @@ async def list_users(user=Depends(require_super)):
 @users_router.post("")
 async def create_user(payload: UserCreate, user=Depends(require_super)):
     email = payload.email.lower()
-    if await db.users.find_one({"email": email}):
+    if await db.users.find_one({"email":
+        email}):
         raise HTTPException(400, "Email already exists")
     new = {
         "id": str(uuid.uuid4()),
@@ -268,14 +269,20 @@ async def create_user(payload: UserCreate, user=Depends(require_super)):
 @users_router.put("/{uid}")
 async def update_user(uid: str, payload: UserUpdate, user=Depends(require_super)):
     upd: dict = {}
-    if payload.name is not None: upd["name"] = payload.name
-    if payload.role is not None: upd["role"] = payload.role
-    if payload.password: upd["password_hash"] = hash_password(payload.password)
-    if not upd: return {"ok": True}
+    if payload.name is not None:
+        upd["name"] = payload.name
+    if payload.role is not None:
+        upd["role"] = payload.role
+    if payload.password:
+        upd["password_hash"] = hash_password(payload.password)
+    if not upd:
+        return {"ok": True}
     res = await db.users.find_one_and_update({"id": uid}, {"$set": upd}, return_document=True)
-    if not res: raise HTTPException(404, "User not found")
+    if not res:
+        raise HTTPException(404, "User not found")
     await audit(user, "update", "user", uid)
-    res.pop("_id", None); res.pop("password_hash", None)
+    res.pop("_id", None)
+    res.pop("password_hash", None)
     return res
 
 
@@ -284,7 +291,8 @@ async def delete_user(uid: str, user=Depends(require_super)):
     if uid == user["id"]:
         raise HTTPException(400, "Cannot delete yourself")
     r = await db.users.delete_one({"id": uid})
-    if r.deleted_count == 0: raise HTTPException(404, "User not found")
+    if r.deleted_count == 0:
+        raise HTTPException(404, "User not found")
     await audit(user, "delete", "user", uid)
     return {"ok": True}
 
@@ -334,6 +342,7 @@ async def get_config_doc() -> dict:
         d["key"] = "site"
         await db.config.insert_one(d)
         d.pop("key", None)
+        d.pop("_id", None)
         return d
     doc.pop("key", None)
     # backfill missing fields
@@ -365,10 +374,14 @@ def make_crud(coll_name: str, prefix: str, public_list: bool = True):
                     q_published: Optional[bool] = Query(None, alias="published"),
                     q_featured: Optional[bool] = Query(None, alias="featured")):
         query: dict = {}
-        if q_status: query["status"] = q_status
-        if q_category: query["category"] = q_category
-        if q_published is not None: query["published"] = q_published
-        if q_featured is not None: query["featured"] = q_featured
+        if q_status:
+            query["status"] = q_status
+        if q_category:
+            query["category"] = q_category
+        if q_published is not None:
+            query["published"] = q_published
+        if q_featured is not None:
+            query["featured"] = q_featured
         return await list_collection(coll_name, query, "created_at", -1)
 
     @r.get("/{id_or_slug}")
@@ -376,7 +389,8 @@ def make_crud(coll_name: str, prefix: str, public_list: bool = True):
         doc = await db[coll_name].find_one(
             {"$or": [{"id": id_or_slug}, {"slug": id_or_slug}]}, {"_id": 0}
         )
-        if not doc: raise HTTPException(404, "Not found")
+        if not doc:
+            raise HTTPException(404, "Not found")
         return doc
 
     return r
@@ -412,16 +426,20 @@ projects_router = APIRouter(prefix="/projects", tags=["projects"])
 @projects_router.get("")
 async def list_projects(status: Optional[str] = None, featured: Optional[bool] = None, category: Optional[str] = None):
     q: dict = {}
-    if status: q["status"] = status
-    if featured is not None: q["featured"] = featured
-    if category: q["category"] = category
+    if status:
+        q["status"] = status
+    if featured is not None:
+        q["featured"] = featured
+    if category:
+        q["category"] = category
     return await list_collection("projects", q, "created_at", -1)
 
 
 @projects_router.get("/{id_or_slug}")
 async def get_project(id_or_slug: str):
     doc = await db.projects.find_one({"$or": [{"id": id_or_slug}, {"slug": id_or_slug}]}, {"_id": 0})
-    if not doc: raise HTTPException(404, "Project not found")
+    if not doc:
+        raise HTTPException(404, "Project not found")
     return doc
 
 
@@ -444,7 +462,8 @@ async def update_project(pid: str, payload: ProjectIn, user=Depends(require_edit
     data["slug"] = data.get("slug") or slugify(data["title"])
     data["updated_at"] = now_iso()
     res = await db.projects.find_one_and_update({"id": pid}, {"$set": data}, return_document=True)
-    if not res: raise HTTPException(404, "Project not found")
+    if not res:
+        raise HTTPException(404, "Project not found")
     await audit(user, "update", "project", pid, data["title"])
     res.pop("_id", None)
     return res
@@ -453,7 +472,8 @@ async def update_project(pid: str, payload: ProjectIn, user=Depends(require_edit
 @projects_router.delete("/{pid}")
 async def delete_project(pid: str, user=Depends(require_editor)):
     r = await db.projects.delete_one({"id": pid})
-    if r.deleted_count == 0: raise HTTPException(404, "Project not found")
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Project not found")
     await audit(user, "delete", "project", pid)
     return {"ok": True}
 
@@ -480,16 +500,20 @@ news_router = APIRouter(prefix="/news", tags=["news"])
 @news_router.get("")
 async def list_news(published: Optional[bool] = None, category: Optional[str] = None, featured: Optional[bool] = None):
     q: dict = {}
-    if published is not None: q["published"] = published
-    if category: q["category"] = category
-    if featured is not None: q["featured"] = featured
+    if published is not None:
+        q["published"] = published
+    if category:
+        q["category"] = category
+    if featured is not None:
+        q["featured"] = featured
     return await list_collection("news", q, "published_at", -1)
 
 
 @news_router.get("/{id_or_slug}")
 async def get_news(id_or_slug: str):
     doc = await db.news.find_one({"$or": [{"id": id_or_slug}, {"slug": id_or_slug}]}, {"_id": 0})
-    if not doc: raise HTTPException(404, "Not found")
+    if not doc:
+        raise HTTPException(404, "Not found")
     return doc
 
 
@@ -513,7 +537,8 @@ async def update_news(nid: str, payload: NewsIn, user=Depends(require_editor)):
     data["slug"] = data.get("slug") or slugify(data["title"])
     data["updated_at"] = now_iso()
     res = await db.news.find_one_and_update({"id": nid}, {"$set": data}, return_document=True)
-    if not res: raise HTTPException(404, "Not found")
+    if not res:
+        raise HTTPException(404, "Not found")
     await audit(user, "update", "news", nid)
     res.pop("_id", None)
     return res
@@ -522,7 +547,8 @@ async def update_news(nid: str, payload: NewsIn, user=Depends(require_editor)):
 @news_router.delete("/{nid}")
 async def delete_news(nid: str, user=Depends(require_editor)):
     r = await db.news.delete_one({"id": nid})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
     await audit(user, "delete", "news", nid)
     return {"ok": True}
 
@@ -546,30 +572,39 @@ team_router = APIRouter(prefix="/team", tags=["team"])
 @team_router.get("")
 async def list_team(category: Optional[str] = None):
     q: dict = {}
-    if category: q["category"] = category
+    if category:
+        q["category"] = category
     return await list_collection("team", q, "order", 1)
 
 
 @team_router.post("")
 async def create_team(payload: TeamIn, user=Depends(require_editor)):
-    data = payload.model_dump(); data["id"] = str(uuid.uuid4()); data["created_at"] = now_iso()
-    await db.team.insert_one(data); await audit(user, "create", "team", data["id"], data["name"])
-    data.pop("_id", None); return data
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
+    data["created_at"] = now_iso()
+    await db.team.insert_one(data)
+    await audit(user, "create", "team", data["id"], data["name"])
+    data.pop("_id", None)
+    return data
 
 
 @team_router.put("/{tid}")
 async def update_team(tid: str, payload: TeamIn, user=Depends(require_editor)):
     res = await db.team.find_one_and_update({"id": tid}, {"$set": payload.model_dump()}, return_document=True)
-    if not res: raise HTTPException(404, "Not found")
+    if not res:
+        raise HTTPException(404, "Not found")
     await audit(user, "update", "team", tid)
-    res.pop("_id", None); return res
+    res.pop("_id", None)
+    return res
 
 
 @team_router.delete("/{tid}")
 async def delete_team(tid: str, user=Depends(require_editor)):
     r = await db.team.delete_one({"id": tid})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "delete", "team", tid); return {"ok": True}
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "delete", "team", tid)
+    return {"ok": True}
 
 
 # ---------- Gallery ----------
@@ -588,22 +623,29 @@ gallery_router = APIRouter(prefix="/gallery", tags=["gallery"])
 @gallery_router.get("")
 async def list_gallery(category: Optional[str] = None):
     q: dict = {}
-    if category: q["category"] = category
+    if category:
+        q["category"] = category
     return await list_collection("gallery", q, "order", 1)
 
 
 @gallery_router.post("")
 async def create_gallery(payload: GalleryIn, user=Depends(require_editor)):
-    data = payload.model_dump(); data["id"] = str(uuid.uuid4()); data["created_at"] = now_iso()
-    await db.gallery.insert_one(data); await audit(user, "create", "gallery", data["id"])
-    data.pop("_id", None); return data
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
+    data["created_at"] = now_iso()
+    await db.gallery.insert_one(data)
+    await audit(user, "create", "gallery", data["id"])
+    data.pop("_id", None)
+    return data
 
 
 @gallery_router.delete("/{gid}")
 async def delete_gallery(gid: str, user=Depends(require_editor)):
     r = await db.gallery.delete_one({"id": gid})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "delete", "gallery", gid); return {"ok": True}
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "delete", "gallery", gid)
+    return {"ok": True}
 
 
 # ---------- Events ----------
@@ -627,24 +669,29 @@ events_router = APIRouter(prefix="/events", tags=["events"])
 @events_router.get("")
 async def list_events(status: Optional[str] = None):
     q: dict = {}
-    if status: q["status"] = status
+    if status:
+        q["status"] = status
     return await list_collection("events", q, "event_date", 1)
 
 
 @events_router.get("/{id_or_slug}")
 async def get_event(id_or_slug: str):
     doc = await db.events.find_one({"$or": [{"id": id_or_slug}, {"slug": id_or_slug}]}, {"_id": 0})
-    if not doc: raise HTTPException(404, "Not found")
+    if not doc:
+        raise HTTPException(404, "Not found")
     return doc
 
 
 @events_router.post("")
 async def create_event(payload: EventIn, user=Depends(require_editor)):
-    data = payload.model_dump(); data["id"] = str(uuid.uuid4())
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
     data["slug"] = data.get("slug") or slugify(data["title"])
     data["created_at"] = now_iso()
-    await db.events.insert_one(data); await audit(user, "create", "event", data["id"], data["title"])
-    data.pop("_id", None); return data
+    await db.events.insert_one(data)
+    await audit(user, "create", "event", data["id"], data["title"])
+    data.pop("_id", None)
+    return data
 
 
 @events_router.put("/{eid}")
@@ -652,15 +699,20 @@ async def update_event(eid: str, payload: EventIn, user=Depends(require_editor))
     data = payload.model_dump()
     data["slug"] = data.get("slug") or slugify(data["title"])
     res = await db.events.find_one_and_update({"id": eid}, {"$set": data}, return_document=True)
-    if not res: raise HTTPException(404, "Not found")
-    await audit(user, "update", "event", eid); res.pop("_id", None); return res
+    if not res:
+        raise HTTPException(404, "Not found")
+    await audit(user, "update", "event", eid)
+    res.pop("_id", None)
+    return res
 
 
 @events_router.delete("/{eid}")
 async def delete_event(eid: str, user=Depends(require_editor)):
     r = await db.events.delete_one({"id": eid})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "delete", "event", eid); return {"ok": True}
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "delete", "event", eid)
+    return {"ok": True}
 
 
 # ---------- Volunteers ----------
@@ -691,9 +743,13 @@ vol_router = APIRouter(prefix="/volunteers", tags=["volunteers"])
 
 @vol_router.post("/apply")
 async def apply_volunteer(payload: VolunteerIn):
-    data = payload.model_dump(); data["id"] = str(uuid.uuid4())
-    data["created_at"] = now_iso(); data["status"] = "pending"
-    await db.volunteer_applications.insert_one(data); data.pop("_id", None); return data
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
+    data["created_at"] = now_iso()
+    data["status"] = "pending"
+    await db.volunteer_applications.insert_one(data)
+    data.pop("_id", None)
+    return data
 
 
 @vol_router.get("/applications")
@@ -706,43 +762,57 @@ async def update_application(aid: str, status: str, user=Depends(require_editor)
     if status not in ("pending", "approved", "rejected"):
         raise HTTPException(400, "Invalid status")
     r = await db.volunteer_applications.update_one({"id": aid}, {"$set": {"status": status}})
-    if r.matched_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "update", "volunteer_application", aid, status); return {"ok": True}
+    if r.matched_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "update", "volunteer_application", aid, status)
+    return {"ok": True}
 
 
 @vol_router.delete("/applications/{aid}")
 async def delete_application(aid: str, user=Depends(require_editor)):
     r = await db.volunteer_applications.delete_one({"id": aid})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "delete", "volunteer_application", aid); return {"ok": True}
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "delete", "volunteer_application", aid)
+    return {"ok": True}
 
 
 @vol_router.get("/opportunities")
 async def list_opportunities(active: Optional[bool] = None):
     q: dict = {}
-    if active is not None: q["active"] = active
+    if active is not None:
+        q["active"] = active
     return await list_collection("volunteer_opportunities", q, "created_at", -1)
 
 
 @vol_router.post("/opportunities")
 async def create_opportunity(payload: VolunteerOpportunityIn, user=Depends(require_editor)):
-    data = payload.model_dump(); data["id"] = str(uuid.uuid4()); data["created_at"] = now_iso()
-    await db.volunteer_opportunities.insert_one(data); await audit(user, "create", "opportunity", data["id"], data["title"])
-    data.pop("_id", None); return data
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
+    data["created_at"] = now_iso()
+    await db.volunteer_opportunities.insert_one(data)
+    await audit(user, "create", "opportunity", data["id"], data["title"])
+    data.pop("_id", None)
+    return data
 
 
 @vol_router.put("/opportunities/{oid}")
 async def update_opportunity(oid: str, payload: VolunteerOpportunityIn, user=Depends(require_editor)):
     res = await db.volunteer_opportunities.find_one_and_update({"id": oid}, {"$set": payload.model_dump()}, return_document=True)
-    if not res: raise HTTPException(404, "Not found")
-    await audit(user, "update", "opportunity", oid); res.pop("_id", None); return res
+    if not res:
+        raise HTTPException(404, "Not found")
+    await audit(user, "update", "opportunity", oid)
+    res.pop("_id", None)
+    return res
 
 
 @vol_router.delete("/opportunities/{oid}")
 async def delete_opportunity(oid: str, user=Depends(require_editor)):
     r = await db.volunteer_opportunities.delete_one({"id": oid})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "delete", "opportunity", oid); return {"ok": True}
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "delete", "opportunity", oid)
+    return {"ok": True}
 
 
 # ---------- Documents / Reports ----------
@@ -763,8 +833,10 @@ docs_router = APIRouter(prefix="/documents", tags=["documents"])
 @docs_router.get("")
 async def list_documents(category: Optional[str] = None, year: Optional[int] = None):
     q: dict = {"published": True}
-    if category: q["category"] = category
-    if year: q["year"] = year
+    if category:
+        q["category"] = category
+    if year:
+        q["year"] = year
     return await list_collection("documents", q, "year", -1)
 
 
@@ -775,23 +847,32 @@ async def list_all_documents(user=Depends(require_editor)):
 
 @docs_router.post("")
 async def create_document(payload: DocumentIn, user=Depends(require_editor)):
-    data = payload.model_dump(); data["id"] = str(uuid.uuid4()); data["created_at"] = now_iso()
-    await db.documents.insert_one(data); await audit(user, "create", "document", data["id"], data["title"])
-    data.pop("_id", None); return data
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
+    data["created_at"] = now_iso()
+    await db.documents.insert_one(data)
+    await audit(user, "create", "document", data["id"], data["title"])
+    data.pop("_id", None)
+    return data
 
 
 @docs_router.put("/{did}")
 async def update_document(did: str, payload: DocumentIn, user=Depends(require_editor)):
     res = await db.documents.find_one_and_update({"id": did}, {"$set": payload.model_dump()}, return_document=True)
-    if not res: raise HTTPException(404, "Not found")
-    await audit(user, "update", "document", did); res.pop("_id", None); return res
+    if not res:
+        raise HTTPException(404, "Not found")
+    await audit(user, "update", "document", did)
+    res.pop("_id", None)
+    return res
 
 
 @docs_router.delete("/{did}")
 async def delete_document(did: str, user=Depends(require_editor)):
     r = await db.documents.delete_one({"id": did})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "delete", "document", did); return {"ok": True}
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "delete", "document", did)
+    return {"ok": True}
 
 
 # ---------- Testimonials ----------
@@ -813,29 +894,39 @@ testim_router = APIRouter(prefix="/testimonials", tags=["testimonials"])
 @testim_router.get("")
 async def list_testimonials(featured: Optional[bool] = None):
     q: dict = {}
-    if featured is not None: q["featured"] = featured
+    if featured is not None:
+        q["featured"] = featured
     return await list_collection("testimonials", q, "order", 1)
 
 
 @testim_router.post("")
 async def create_testimonial(payload: TestimonialIn, user=Depends(require_editor)):
-    data = payload.model_dump(); data["id"] = str(uuid.uuid4()); data["created_at"] = now_iso()
-    await db.testimonials.insert_one(data); await audit(user, "create", "testimonial", data["id"])
-    data.pop("_id", None); return data
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
+    data["created_at"] = now_iso()
+    await db.testimonials.insert_one(data)
+    await audit(user, "create", "testimonial", data["id"])
+    data.pop("_id", None)
+    return data
 
 
 @testim_router.put("/{tid}")
 async def update_testimonial(tid: str, payload: TestimonialIn, user=Depends(require_editor)):
     res = await db.testimonials.find_one_and_update({"id": tid}, {"$set": payload.model_dump()}, return_document=True)
-    if not res: raise HTTPException(404, "Not found")
-    await audit(user, "update", "testimonial", tid); res.pop("_id", None); return res
+    if not res:
+        raise HTTPException(404, "Not found")
+    await audit(user, "update", "testimonial", tid)
+    res.pop("_id", None)
+    return res
 
 
 @testim_router.delete("/{tid}")
 async def delete_testimonial(tid: str, user=Depends(require_editor)):
     r = await db.testimonials.delete_one({"id": tid})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "delete", "testimonial", tid); return {"ok": True}
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "delete", "testimonial", tid)
+    return {"ok": True}
 
 
 # ---------- Partners ----------
@@ -854,29 +945,39 @@ partners_router = APIRouter(prefix="/partners", tags=["partners"])
 @partners_router.get("")
 async def list_partners(category: Optional[str] = None):
     q: dict = {}
-    if category: q["category"] = category
+    if category:
+        q["category"] = category
     return await list_collection("partners", q, "order", 1)
 
 
 @partners_router.post("")
 async def create_partner(payload: PartnerIn, user=Depends(require_editor)):
-    data = payload.model_dump(); data["id"] = str(uuid.uuid4()); data["created_at"] = now_iso()
-    await db.partners.insert_one(data); await audit(user, "create", "partner", data["id"], data["name"])
-    data.pop("_id", None); return data
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
+    data["created_at"] = now_iso()
+    await db.partners.insert_one(data)
+    await audit(user, "create", "partner", data["id"], data["name"])
+    data.pop("_id", None)
+    return data
 
 
 @partners_router.put("/{pid}")
 async def update_partner(pid: str, payload: PartnerIn, user=Depends(require_editor)):
     res = await db.partners.find_one_and_update({"id": pid}, {"$set": payload.model_dump()}, return_document=True)
-    if not res: raise HTTPException(404, "Not found")
-    await audit(user, "update", "partner", pid); res.pop("_id", None); return res
+    if not res:
+        raise HTTPException(404, "Not found")
+    await audit(user, "update", "partner", pid)
+    res.pop("_id", None)
+    return res
 
 
 @partners_router.delete("/{pid}")
 async def delete_partner(pid: str, user=Depends(require_editor)):
     r = await db.partners.delete_one({"id": pid})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "delete", "partner", pid); return {"ok": True}
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "delete", "partner", pid)
+    return {"ok": True}
 
 
 # ---------- CSR inquiries ----------
@@ -897,8 +998,13 @@ csr_router = APIRouter(prefix="/csr", tags=["csr"])
 
 @csr_router.post("/inquiries")
 async def create_csr(payload: CSRInquiryIn):
-    data = payload.model_dump(); data["id"] = str(uuid.uuid4()); data["created_at"] = now_iso(); data["status"] = "new"
-    await db.csr_inquiries.insert_one(data); data.pop("_id", None); return data
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
+    data["created_at"] = now_iso()
+    data["status"] = "new"
+    await db.csr_inquiries.insert_one(data)
+    data.pop("_id", None)
+    return data
 
 
 @csr_router.get("/inquiries")
@@ -909,8 +1015,10 @@ async def list_csr(user=Depends(require_editor)):
 @csr_router.delete("/inquiries/{cid}")
 async def delete_csr(cid: str, user=Depends(require_editor)):
     r = await db.csr_inquiries.delete_one({"id": cid})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "delete", "csr_inquiry", cid); return {"ok": True}
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "delete", "csr_inquiry", cid)
+    return {"ok": True}
 
 
 # ---------- Contact ----------
@@ -928,8 +1036,13 @@ contact_router = APIRouter(prefix="/contact", tags=["contact"])
 
 @contact_router.post("")
 async def submit_contact(payload: ContactIn):
-    data = payload.model_dump(); data["id"] = str(uuid.uuid4()); data["created_at"] = now_iso(); data["read"] = False
-    await db.messages.insert_one(data); data.pop("_id", None); return data
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
+    data["created_at"] = now_iso()
+    data["read"] = False
+    await db.messages.insert_one(data)
+    data.pop("_id", None)
+    return data
 
 
 @contact_router.get("")
@@ -939,14 +1052,17 @@ async def list_messages(user=Depends(require_editor)):
 
 @contact_router.patch("/{mid}/read")
 async def mark_read(mid: str, user=Depends(require_editor)):
-    await db.messages.update_one({"id": mid}, {"$set": {"read": True}}); return {"ok": True}
+    await db.messages.update_one({"id": mid}, {"$set": {"read": True}})
+    return {"ok": True}
 
 
 @contact_router.delete("/{mid}")
 async def delete_message(mid: str, user=Depends(require_editor)):
     r = await db.messages.delete_one({"id": mid})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "delete", "message", mid); return {"ok": True}
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "delete", "message", mid)
+    return {"ok": True}
 
 
 # ---------- Sponsorships ----------
@@ -968,8 +1084,13 @@ sponsor_router = APIRouter(prefix="/sponsorships", tags=["sponsorships"])
 
 @sponsor_router.post("")
 async def create_sponsorship(payload: SponsorshipIn):
-    data = payload.model_dump(); data["id"] = str(uuid.uuid4()); data["created_at"] = now_iso(); data["status"] = "pending"
-    await db.sponsorships.insert_one(data); data.pop("_id", None); return data
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
+    data["created_at"] = now_iso()
+    data["status"] = "pending"
+    await db.sponsorships.insert_one(data)
+    data.pop("_id", None)
+    return data
 
 
 @sponsor_router.get("")
@@ -982,15 +1103,19 @@ async def update_sponsorship_status(sid: str, status: str, user=Depends(require_
     if status not in ("pending", "active", "cancelled"):
         raise HTTPException(400, "Invalid status")
     r = await db.sponsorships.update_one({"id": sid}, {"$set": {"status": status}})
-    if r.matched_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "update", "sponsorship", sid, status); return {"ok": True}
+    if r.matched_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "update", "sponsorship", sid, status)
+    return {"ok": True}
 
 
 @sponsor_router.delete("/{sid}")
 async def delete_sponsorship(sid: str, user=Depends(require_editor)):
     r = await db.sponsorships.delete_one({"id": sid})
-    if r.deleted_count == 0: raise HTTPException(404, "Not found")
-    await audit(user, "delete", "sponsorship", sid); return {"ok": True}
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    await audit(user, "delete", "sponsorship", sid)
+    return {"ok": True}
 
 
 # ---------- Uploads ----------
@@ -1022,7 +1147,8 @@ async def upload(file: UploadFile = File(...), user=Depends(require_editor)):
         "is_deleted": False,
         "created_at": now_iso(),
     }
-    await db.files.insert_one(record); record.pop("_id", None)
+    await db.files.insert_one(record)
+    record.pop("_id", None)
     record["url"] = f"/api/files/{canonical}"
     return record
 
@@ -1069,26 +1195,49 @@ async def list_audit_logs(limit: int = 100, user=Depends(require_super)):
 
 
 # ---------- SEO: sitemap & robots ----------
-@app.get("/sitemap.xml")
-async def sitemap():
+async def _build_sitemap() -> str:
     base = PUBLIC_BACKEND_URL.rstrip("/") if PUBLIC_BACKEND_URL else ""
     static_paths = ["/", "/about", "/projects", "/news", "/team", "/gallery",
                     "/events", "/volunteer", "/csr", "/reports", "/donate", "/sponsor", "/contact"]
     items = [f"<url><loc>{base}{p}</loc></url>" for p in static_paths]
-    for p in await db.projects.find({}, {"_id": 0, "slug": 1}).to_list(500):
-        if p.get("slug"): items.append(f"<url><loc>{base}/projects/{p['slug']}</loc></url>")
-    for n in await db.news.find({"published": True}, {"_id": 0, "slug": 1}).to_list(500):
-        if n.get("slug"): items.append(f"<url><loc>{base}/news/{n['slug']}</loc></url>")
-    for e in await db.events.find({}, {"_id": 0, "slug": 1}).to_list(500):
-        if e.get("slug"): items.append(f"<url><loc>{base}/events/{e['slug']}</loc></url>")
-    body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(items) + "\n</urlset>"
-    return FastResponse(content=body, media_type="application/xml")
+    for p in await db.projects.find({}, {"_id":
+        0, "slug": 1}).to_list(500):
+        if p.get("slug"):
+            items.append(f"<url><loc>{base}/projects/{p['slug']}</loc></url>")
+    for n in await db.news.find({"published":
+        True}, {"_id": 0, "slug": 1}).to_list(500):
+        if n.get("slug"):
+            items.append(f"<url><loc>{base}/news/{n['slug']}</loc></url>")
+    for e in await db.events.find({}, {"_id":
+        0, "slug": 1}).to_list(500):
+        if e.get("slug"):
+            items.append(f"<url><loc>{base}/events/{e['slug']}</loc></url>")
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(items) + "\n</urlset>"
+
+
+def _build_robots() -> str:
+    base = PUBLIC_BACKEND_URL.rstrip("/") if PUBLIC_BACKEND_URL else ""
+    return f"User-agent: *\nDisallow: /admin\nAllow: /\nSitemap: {base}/api/sitemap.xml\n"
+
+
+@app.get("/sitemap.xml")
+async def sitemap_root():
+    return FastResponse(content=await _build_sitemap(), media_type="application/xml")
+
+
+@api.get("/sitemap.xml")
+async def sitemap_api():
+    return FastResponse(content=await _build_sitemap(), media_type="application/xml")
 
 
 @app.get("/robots.txt", response_class=PlainTextResponse)
-async def robots():
-    base = PUBLIC_BACKEND_URL.rstrip("/") if PUBLIC_BACKEND_URL else ""
-    return f"User-agent: *\nDisallow: /admin\nAllow: /\nSitemap: {base}/sitemap.xml\n"
+async def robots_root():
+    return _build_robots()
+
+
+@api.get("/robots.txt", response_class=PlainTextResponse)
+async def robots_api():
+    return _build_robots()
 
 
 @api.get("/")
@@ -1225,7 +1374,9 @@ async def seed_phase2_content():
             {"title": "Consumer Day Celebration 2025", "description": "Consumer rights awareness celebration with rural community leaders.", "cover_image": "https://pptindia.org/wp-content/uploads/2024/07/Consumer-day-celebration-1024x770.jpeg", "event_date": "2025-12-24T10:00:00", "location": "Karimnagar", "category": "awareness", "status": "past"},
         ]
         for e in events:
-            e["id"] = str(uuid.uuid4()); e["slug"] = slugify(e["title"]); e["created_at"] = now_iso()
+            e["id"] = str(uuid.uuid4())
+            e["slug"] = slugify(e["title"])
+            e["created_at"] = now_iso()
         await db.events.insert_many(events)
 
     if await db.volunteer_opportunities.count_documents({}) == 0:
@@ -1236,7 +1387,8 @@ async def seed_phase2_content():
             {"title": "Content & Communications", "description": "Write blog posts, success stories and social media content for PPT.", "location": "Remote", "commitment": "Flexible", "skills_required": ["writing", "social media"], "active": True},
         ]
         for o in opps:
-            o["id"] = str(uuid.uuid4()); o["created_at"] = now_iso()
+            o["id"] = str(uuid.uuid4())
+            o["created_at"] = now_iso()
         await db.volunteer_opportunities.insert_many(opps)
 
     if await db.documents.count_documents({}) == 0:
@@ -1249,7 +1401,9 @@ async def seed_phase2_content():
             {"title": "Organisation Brochure 2026", "description": "Overview of PPT's mission, programmes and reach.", "category": "brochure", "year": 2026, "file_url": "https://pptindia.org/"},
         ]
         for d in docs:
-            d["id"] = str(uuid.uuid4()); d["published"] = True; d["created_at"] = now_iso()
+            d["id"] = str(uuid.uuid4())
+            d["published"] = True
+            d["created_at"] = now_iso()
         await db.documents.insert_many(docs)
 
     if await db.testimonials.count_documents({}) == 0:
@@ -1267,7 +1421,9 @@ async def seed_phase2_content():
              "photo": "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=70",
              "featured": True, "order": 3},
         ]
-        for t in ts: t["id"] = str(uuid.uuid4()); t["created_at"] = now_iso()
+        for t in ts:
+            t["id"] = str(uuid.uuid4())
+            t["created_at"] = now_iso()
         await db.testimonials.insert_many(ts)
 
     if await db.partners.count_documents({}) == 0:
@@ -1278,7 +1434,9 @@ async def seed_phase2_content():
             {"name": "Govt. of Telangana", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Seal_of_Telangana.svg/1200px-Seal_of_Telangana.svg.png", "website": "https://www.telangana.gov.in/", "category": "government", "order": 4},
             {"name": "Govt. of Andhra Pradesh", "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Seal_of_Andhra_Pradesh.svg/1200px-Seal_of_Andhra_Pradesh.svg.png", "website": "https://www.ap.gov.in/", "category": "government", "order": 5},
         ]
-        for p in partners: p["id"] = str(uuid.uuid4()); p["created_at"] = now_iso()
+        for p in partners:
+            p["id"] = str(uuid.uuid4())
+            p["created_at"] = now_iso()
         await db.partners.insert_many(partners)
 
 
@@ -1337,9 +1495,12 @@ async def seed_sample_content():
              "beneficiaries": 250000, "progress": 28, "featured": True, "gallery": []},
         ]
         for p in base:
-            p["id"] = str(uuid.uuid4()); p["slug"] = slugify(p["title"])
-            p["created_at"] = now_iso(); p["updated_at"] = p["created_at"]
-            p.setdefault("documents", []); p.setdefault("videos", [])
+            p["id"] = str(uuid.uuid4())
+            p["slug"] = slugify(p["title"])
+            p["created_at"] = now_iso()
+            p["updated_at"] = p["created_at"]
+            p.setdefault("documents", [])
+            p.setdefault("videos", [])
         await db.projects.insert_many(base)
 
     if await db.news.count_documents({}) == 0:
@@ -1362,9 +1523,12 @@ async def seed_sample_content():
              "cover_image": "https://pptindia.org/wp-content/uploads/2024/07/Conducted-rally-on-Water-sanitation-1024x576.jpeg", "author": "Impact Team", "featured": False},
         ]
         for n in sample_news:
-            n["id"] = str(uuid.uuid4()); n["slug"] = slugify(n["title"])
-            n["published"] = True; n["created_at"] = now_iso()
-            n["updated_at"] = n["created_at"]; n["published_at"] = n["created_at"]
+            n["id"] = str(uuid.uuid4())
+            n["slug"] = slugify(n["title"])
+            n["published"] = True
+            n["created_at"] = now_iso()
+            n["updated_at"] = n["created_at"]
+            n["published_at"] = n["created_at"]
         await db.news.insert_many(sample_news)
 
     if await db.team.count_documents({}) == 0:
@@ -1390,7 +1554,9 @@ async def seed_sample_content():
              "photo": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=70",
              "order": 2},
         ]
-        for t in sample_team: t["id"] = str(uuid.uuid4()); t["created_at"] = now_iso()
+        for t in sample_team:
+            t["id"] = str(uuid.uuid4())
+            t["created_at"] = now_iso()
         await db.team.insert_many(sample_team)
 
     if await db.gallery.count_documents({}) == 0:

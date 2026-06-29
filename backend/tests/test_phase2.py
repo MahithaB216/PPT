@@ -303,8 +303,8 @@ class TestAudit:
         assert lr.status_code == 200
         logs = lr.json()
         assert isinstance(logs, list) and len(logs) > 0
-        actions = {l.get("action") for l in logs}
-        entities = {l.get("entity") for l in logs}
+        actions = {entry.get("action") for entry in logs}
+        entities = {entry.get("entity") for entry in logs}
         assert "create" in actions or "delete" in actions
         assert "testimonial" in entities
 
@@ -312,7 +312,8 @@ class TestAudit:
 # ---------- SEO ----------
 class TestSEO:
     """SEO endpoints currently served at root path - not exposed via /api/* ingress.
-    Test against local backend port to verify implementation; report ingress issue separately."""
+    Test against local backend port to verify implementation
+    report ingress issue separately."""
 
     def _local(self, path):
         return requests.get(f"http://localhost:8001{path}")
