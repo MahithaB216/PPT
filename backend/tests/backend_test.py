@@ -268,6 +268,108 @@ class TestAdminStats:
         r = auth_client.get(f"{API}/admin/stats")
         assert r.status_code == 200
         d = r.json()
-        for k in ["projects", "ongoing", "completed", "upcoming", "news", "team", "gallery", "unread_messages"]:
-            assert k in d
+        for k in ["projects", "ongoing", "completed", "upcoming", "news", "team", "gallery", "unread_messages",
+                  "sponsorships", "active_sponsorships"]:
+            assert k in d, f"Missing key in admin stats: {k}"
         assert d["projects"] >= 7
+
+
+# ---------- Sponsorships (iteration 2) ----------
+class TestSponsorships:
+    """Public POST + admin GET/PATCH/DELETE for sponsorship pledges."""
+
+    def test_create_public_no_auth(self, anon_client):
+        payload = {
+            "name": f"TEST_Sponsor_{uuid.uuid4().hex[:6]}",
+            "email": "TEST_sponsor@example.com",
+            "phone": "+91-9999999999",
+            "tier": "village",
+            "amount": 2500,
+            "frequency": "monthly",
+            "message": "Happy to support!",
+        }
+        r = anon_client.post(f"{API}/sponsorships", json=payload)
+        assert r.status_code == 200, r.text
+        d = r.json()
+        assert d["id"]
+        assert d["created_at"]
+        assert d["status"] == "pending"
+        assert d["name"] == payload["name"]
+        assert d["tier"] == "village"
+        assert d["amount"] == 2500
+        assert d["frequency"] == "monthly"
+        # store id on class for downstream
+        TestSponsorships._created_id = d["id"]
+
+    def test_create_child_tier_default_pending(self, anon_client):
+        payload = {
+            "name": "TEST_Child_Sponsor",
+            "email": "TEST_child@example.com",
+            "tier": "child",
+            "amount": 500,
+            "frequency": "monthly",
+        }
+        r = anon_client.post(f"{API}/sponsorships", json=payload)
+        assert r.status_code == 200
+        d = r.json()
+        assert d["status"] == "pending"
+        assert d["tier"] == "child"
+        TestSponsorships._child_id = d["id"]
+
+    def test_create_invalid_email_422(self, anon_client):
+        r = anon_client.post(f"{API}/sponsorships", json={
+            "name": "X", "email": "not-an-email", "amount": 100, "tier": "child", "frequency": "monthly"
+        })
+        assert r.status_code in (400, 422)
+
+    def test_list_requires_auth(self, anon_client):
+        r = anon_client.get(f"{API}/sponsorships")
+        assert r.status_code == 401
+
+    def test_list_admin(self, auth_client):
+        r = auth_client.get(f"{API}/sponsorships")
+        assert r.status_code == 200
+        items = r.json()
+        assert isinstance(items, list)
+        ids = [it.get("id") for it in items]
+        assert TestSponsorships._created_id in ids
+
+    def test_patch_status_requires_auth(self, anon_client):
+        sid = TestSponsorships._created_id
+        r = anon_client.patch(f"{API}/sponsorships/{sid}/status", params={"status": "active"})
+        assert r.status_code == 401
+
+    def test_patch_status_admin(self, auth_client):
+        sid = TestSponsorships._created_id
+        r = auth_client.patch(f"{API}/sponsorships/{sid}/status", params={"status": "active"})
+        assert r.status_code == 200
+        # verify persistence via list
+        items = auth_client.get(f"{API}/sponsorships").json()
+        match = next((it for it in items if it["id"] == sid), None)
+        assert match is not None
+        assert match["status"] == "active"
+
+    def test_admin_stats_active_count_reflects(self, auth_client):
+        # at least 1 active sponsorship now
+        d = auth_client.get(f"{API}/admin/stats").json()
+        assert d["active_sponsorships"] >= 1
+        assert d["sponsorships"] >= 2
+
+    def test_delete_requires_auth(self, anon_client):
+        sid = TestSponsorships._created_id
+        r = anon_client.delete(f"{API}/sponsorships/{sid}")
+        assert r.status_code == 401
+
+    def test_delete_admin_and_cleanup(self, auth_client):
+        # delete both created records
+        for sid in [TestSponsorships._created_id, TestSponsorships._child_id]:
+            r = auth_client.delete(f"{API}/sponsorships/{sid}")
+            assert r.status_code == 200
+        items = auth_client.get(f"{API}/sponsorships").json()
+        remaining = [it["id"] for it in items]
+        assert TestSponsorships._created_id not in remaining
+        assert TestSponsorships._child_id not in remaining
+
+    def test_delete_404(self, auth_client):
+        r = auth_client.delete(f"{API}/sponsorships/non-existent-id")
+        assert r.status_code == 404

@@ -213,6 +213,25 @@ class ContactOut(ContactIn):
     read: bool = False
 
 
+class SponsorshipIn(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    name: str
+    email: EmailStr
+    phone: Optional[str] = None
+    tier: Literal["child", "village", "project", "custom"] = "child"
+    amount: int
+    frequency: Literal["monthly", "quarterly", "yearly"] = "monthly"
+    project_id: Optional[str] = None
+    project_title: Optional[str] = None
+    message: Optional[str] = None
+
+
+class SponsorshipOut(SponsorshipIn):
+    id: str
+    created_at: str
+    status: Literal["pending", "active", "cancelled"] = "pending"
+
+
 # ---------- Helpers ----------
 def slugify(value: str) -> str:
     import re
@@ -502,6 +521,43 @@ async def delete_message(mid: str, user=Depends(get_current_user)):
     return {"ok": True}
 
 
+# ---------- Sponsorships ----------
+sponsor_router = APIRouter(prefix="/sponsorships", tags=["sponsorships"])
+
+
+@sponsor_router.post("", response_model=SponsorshipOut)
+async def create_sponsorship(payload: SponsorshipIn):
+    data = payload.model_dump()
+    data["id"] = str(uuid.uuid4())
+    data["created_at"] = now_iso()
+    data["status"] = "pending"
+    await db.sponsorships.insert_one(data)
+    return SponsorshipOut(**data)
+
+
+@sponsor_router.get("")
+async def list_sponsorships(user=Depends(get_current_user)):
+    return await list_collection("sponsorships", {}, "created_at", -1)
+
+
+@sponsor_router.patch("/{sid}/status")
+async def update_sponsorship_status(sid: str, status: str, user=Depends(get_current_user)):
+    if status not in ("pending", "active", "cancelled"):
+        raise HTTPException(400, "Invalid status")
+    r = await db.sponsorships.update_one({"id": sid}, {"$set": {"status": status}})
+    if r.matched_count == 0:
+        raise HTTPException(404, "Not found")
+    return {"ok": True}
+
+
+@sponsor_router.delete("/{sid}")
+async def delete_sponsorship(sid: str, user=Depends(get_current_user)):
+    r = await db.sponsorships.delete_one({"id": sid})
+    if r.deleted_count == 0:
+        raise HTTPException(404, "Not found")
+    return {"ok": True}
+
+
 # ---------- Admin stats ----------
 @api.get("/admin/stats")
 async def admin_stats(user=Depends(get_current_user)):
@@ -515,6 +571,8 @@ async def admin_stats(user=Depends(get_current_user)):
         "gallery": await db.gallery.count_documents({}),
         "messages": await db.messages.count_documents({}),
         "unread_messages": await db.messages.count_documents({"read": False}),
+        "sponsorships": await db.sponsorships.count_documents({}),
+        "active_sponsorships": await db.sponsorships.count_documents({"status": "active"}),
     }
 
 
@@ -531,6 +589,7 @@ api.include_router(news_router)
 api.include_router(team_router)
 api.include_router(gallery_router)
 api.include_router(contact_router)
+api.include_router(sponsor_router)
 app.include_router(api)
 
 

@@ -18,6 +18,7 @@ import Gallery from "@/pages/Gallery";
 import GetInvolved from "@/pages/GetInvolved";
 import Donate from "@/pages/Donate";
 import Contact from "@/pages/Contact";
+import Sponsor from "@/pages/Sponsor";
 
 import AdminLogin from "@/pages/admin/Login";
 import Dashboard from "@/pages/admin/Dashboard";
@@ -27,6 +28,7 @@ import TeamAdmin from "@/pages/admin/TeamAdmin";
 import GalleryAdmin from "@/pages/admin/GalleryAdmin";
 import SiteAdmin from "@/pages/admin/SiteAdmin";
 import MessagesAdmin from "@/pages/admin/MessagesAdmin";
+import SponsorshipsAdmin from "@/pages/admin/SponsorshipsAdmin";
 
 function App() {
   return (
@@ -45,6 +47,7 @@ function App() {
             <Route path="/gallery" element={<Gallery />} />
             <Route path="/get-involved" element={<GetInvolved />} />
             <Route path="/donate" element={<Donate />} />
+            <Route path="/sponsor" element={<Sponsor />} />
             <Route path="/contact" element={<Contact />} />
           </Route>
 
@@ -63,6 +66,7 @@ function App() {
             <Route path="/admin/gallery" element={<GalleryAdmin />} />
             <Route path="/admin/site" element={<SiteAdmin />} />
             <Route path="/admin/messages" element={<MessagesAdmin />} />
+            <Route path="/admin/sponsorships" element={<SponsorshipsAdmin />} />
           </Route>
         </Routes>
       </BrowserRouter>

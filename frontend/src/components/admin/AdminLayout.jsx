@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   Settings,
   Inbox,
+  Heart,
   LogOut,
   ExternalLink,
 } from "lucide-react";
@@ -19,6 +20,7 @@ const items = [
   { to: "/admin/news", label: "News", icon: Newspaper },
   { to: "/admin/team", label: "Team", icon: Users },
   { to: "/admin/gallery", label: "Gallery", icon: ImageIcon },
+  { to: "/admin/sponsorships", label: "Sponsorships", icon: Heart },
   { to: "/admin/site", label: "Site Settings", icon: Settings },
   { to: "/admin/messages", label: "Inbox", icon: Inbox },
 ];
@@ -43,7 +45,7 @@ export default function AdminLayout() {
               className="w-10 h-10 object-cover rounded-full ring-1 ring-border"
             />
             <div>
-              <div className="font-serif text-base font-semibold text-primary">PPT Admin</div>
+              <div className="font-serif text-base font-semibold text-ink">PPT Admin</div>
               <div className="text-[10px] tracking-[0.25em] uppercase text-muted-foreground">Control Panel</div>
             </div>
           </Link>
@@ -66,7 +68,7 @@ export default function AdminLayout() {
           ))}
         </nav>
         <div className="p-4 border-t border-border space-y-2">
-          <Link to="/" target="_blank" data-testid="admin-view-site" className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary">
+          <Link to="/" target="_blank" data-testid="admin-view-site" className="flex items-center gap-2 text-xs text-muted-foreground hover:text-ink">
             <ExternalLink className="w-3.5 h-3.5" /> View site
           </Link>
           <div className="text-xs text-muted-foreground">Signed in as<br /><span className="font-medium text-foreground">{user?.email}</span></div>

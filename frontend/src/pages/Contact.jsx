@@ -43,7 +43,7 @@ export default function Contact() {
         <div className="lg:col-span-5 space-y-6">
           <div>
             <div className="eyebrow mb-3">Office</div>
-            <h2 className="font-serif text-3xl text-primary">Headquarters</h2>
+            <h2 className="font-serif text-3xl text-ink">Headquarters</h2>
             <div className="mt-4 space-y-3 text-sm">
               {cfg?.contact_address && <div className="flex gap-3 items-start"><MapPin className="w-4 h-4 mt-0.5 text-secondary" /><span>{cfg.contact_address}</span></div>}
               {cfg?.contact_phone && <div className="flex gap-3 items-center"><Phone className="w-4 h-4 text-secondary" /><a className="editorial-link" href={`tel:${cfg.contact_phone}`}>{cfg.contact_phone}</a></div>}

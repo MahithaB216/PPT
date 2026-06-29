@@ -39,7 +39,7 @@ export default function ProjectCard({ project }) {
             {project.category}
           </div>
         )}
-        <h3 className="font-serif text-xl text-primary group-hover:underline underline-offset-4">
+        <h3 className="font-serif text-xl text-ink group-hover:underline underline-offset-4">
           {project.title}
         </h3>
         {project.short_description && (

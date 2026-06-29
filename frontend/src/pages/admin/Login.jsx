@@ -37,11 +37,11 @@ export default function AdminLogin() {
             className="w-12 h-12 object-cover rounded-full ring-1 ring-border"
           />
           <div>
-            <div className="font-serif text-xl text-primary">PPT Admin</div>
+            <div className="font-serif text-xl text-ink">PPT Admin</div>
             <div className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground">Control Panel</div>
           </div>
         </div>
-        <h1 className="font-serif text-3xl text-primary leading-tight">Welcome back.</h1>
+        <h1 className="font-serif text-3xl text-ink leading-tight">Welcome back.</h1>
         <p className="mt-2 text-sm text-foreground/70">Sign in to manage your site content.</p>
         <form onSubmit={submit} className="mt-8 space-y-5">
           <div>

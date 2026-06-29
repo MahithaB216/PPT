@@ -15,7 +15,7 @@ export default function ProjectDetail() {
   if (notFound) {
     return (
       <div className="container-edge py-32 text-center" data-testid="project-not-found">
-        <h1 className="font-serif text-4xl text-primary">Project not found</h1>
+        <h1 className="font-serif text-4xl text-ink">Project not found</h1>
         <Link to="/projects" className="mt-6 inline-flex items-center gap-2 editorial-link">
           <ArrowLeft className="w-4 h-4" /> Back to projects
         </Link>
@@ -53,7 +53,7 @@ export default function ProjectDetail() {
 
       <section className="container-edge py-16 grid grid-cols-1 lg:grid-cols-12 gap-12">
         <div className="lg:col-span-8">
-          <p className="font-serif text-2xl md:text-3xl text-primary leading-snug">{project.short_description}</p>
+          <p className="font-serif text-2xl md:text-3xl text-ink leading-snug">{project.short_description}</p>
           <div className="mt-8 prose prose-stone max-w-none text-foreground/80 leading-relaxed whitespace-pre-line">
             {project.description}
           </div>

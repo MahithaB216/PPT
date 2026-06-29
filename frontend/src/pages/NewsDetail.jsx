@@ -15,7 +15,7 @@ export default function NewsDetail() {
   if (missing) {
     return (
       <div className="container-edge py-32 text-center" data-testid="news-not-found">
-        <h1 className="font-serif text-4xl text-primary">Story not found</h1>
+        <h1 className="font-serif text-4xl text-ink">Story not found</h1>
         <Link to="/news" className="mt-6 inline-flex items-center gap-2 editorial-link"><ArrowLeft className="w-4 h-4" /> All news</Link>
       </div>
     );
@@ -26,7 +26,7 @@ export default function NewsDetail() {
     <article data-testid="news-detail-page" className="container-edge py-16 max-w-3xl">
       <Link to="/news" data-testid="news-back" className="inline-flex items-center gap-2 text-sm editorial-link"><ArrowLeft className="w-4 h-4" /> All news</Link>
       <div className="mt-8 text-[11px] tracking-[0.3em] uppercase text-secondary font-bold">{item.author}</div>
-      <h1 className="mt-3 font-serif text-4xl md:text-5xl text-primary leading-tight">{item.title}</h1>
+      <h1 className="mt-3 font-serif text-4xl md:text-5xl text-ink leading-tight">{item.title}</h1>
       <p className="mt-5 text-base md:text-lg text-foreground/75 leading-relaxed">{item.excerpt}</p>
       {item.cover_image && (
         <div className="mt-10 aspect-[16/9] overflow-hidden">

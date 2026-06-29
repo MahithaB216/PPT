@@ -61,7 +61,7 @@ export default function ProjectsAdmin() {
       <div className="flex items-center justify-between">
         <div>
           <div className="eyebrow mb-2">Content</div>
-          <h1 className="font-serif text-4xl text-primary">Projects</h1>
+          <h1 className="font-serif text-4xl text-ink">Projects</h1>
         </div>
         <button data-testid="new-project-btn" onClick={() => setEditing({ ...empty })} className="btn-primary">
           <Plus className="w-4 h-4" /> New project
@@ -83,7 +83,7 @@ export default function ProjectsAdmin() {
           <tbody>
             {list.map((p) => (
               <tr key={p.id} data-testid={`row-${p.id}`} className="border-t border-border">
-                <td className="px-5 py-3 font-medium text-primary">{p.title}</td>
+                <td className="px-5 py-3 font-medium text-ink">{p.title}</td>
                 <td className="px-5 py-3"><span className={`pill ${pillClass(p.status)}`}>{p.status}</span></td>
                 <td className="px-5 py-3">{p.category}</td>
                 <td className="px-5 py-3">{p.location}</td>
@@ -107,7 +107,7 @@ export default function ProjectsAdmin() {
         <div className="fixed inset-0 bg-black/40 z-50 flex items-end md:items-center justify-center p-4" onClick={() => setEditing(null)}>
           <div className="bg-card border border-border w-full max-w-2xl max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-5 border-b border-border">
-              <h2 className="font-serif text-2xl text-primary">{editing.id ? "Edit project" : "New project"}</h2>
+              <h2 className="font-serif text-2xl text-ink">{editing.id ? "Edit project" : "New project"}</h2>
               <button onClick={() => setEditing(null)} className="p-2 hover:bg-muted" aria-label="close"><X className="w-4 h-4" /></button>
             </div>
             <div className="p-6 space-y-4">

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "@/lib/api";
 import PageHero from "@/components/site/PageHero";
 import { Banknote, Copy, Heart, ShieldCheck } from "lucide-react";
@@ -33,7 +34,7 @@ export default function Donate() {
         <div className="lg:col-span-7">
           <div className="border border-border bg-card p-8">
             <div className="eyebrow mb-3">Online donation</div>
-            <h2 className="font-serif text-3xl text-primary leading-tight">Choose an amount</h2>
+            <h2 className="font-serif text-3xl text-ink leading-tight">Choose an amount</h2>
             <div className="mt-6 flex flex-wrap gap-3">
               {preset.map((p) => (
                 <button
@@ -68,14 +69,14 @@ export default function Donate() {
             </button>
 
             <div className="mt-6 flex items-start gap-3 text-xs text-muted-foreground">
-              <ShieldCheck className="w-4 h-4 mt-0.5 text-primary" />
+              <ShieldCheck className="w-4 h-4 mt-0.5 text-ink" />
               <p>{cfg?.tax_80g || "Donations are eligible for tax exemption under Section 80G of the Income Tax Act."}</p>
             </div>
           </div>
 
           <div className="mt-8 border border-border bg-card p-8">
             <div className="eyebrow mb-3">Bank & UPI transfer</div>
-            <h2 className="font-serif text-3xl text-primary leading-tight">Direct transfer</h2>
+            <h2 className="font-serif text-3xl text-ink leading-tight">Direct transfer</h2>
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm">
               {[
                 { label: "Account Name", value: "Praja Pragati Trust" },
@@ -87,12 +88,12 @@ export default function Donate() {
                 row.value ? (
                   <div key={row.label} className="border border-border p-4 bg-background">
                     <div className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground">{row.label}</div>
-                    <div className="mt-2 font-mono text-base text-primary flex items-center justify-between gap-3">
+                    <div className="mt-2 font-mono text-base text-ink flex items-center justify-between gap-3">
                       <span className="truncate">{row.value}</span>
                       <button
                         data-testid={`copy-${row.label.toLowerCase().replace(/\s+/g, "-")}`}
                         onClick={() => copy(row.value, row.label)}
-                        className="text-muted-foreground hover:text-primary"
+                        className="text-muted-foreground hover:text-ink"
                         aria-label={`copy ${row.label}`}
                       >
                         <Copy className="w-4 h-4" />
@@ -118,10 +119,18 @@ export default function Donate() {
 
           <div className="border border-border p-6 bg-card">
             <ShieldCheck className="w-6 h-6 text-secondary" />
-            <h3 className="mt-3 font-serif text-xl text-primary">Tax exemption</h3>
+            <h3 className="mt-3 font-serif text-xl text-ink">Tax exemption</h3>
             <p className="mt-2 text-sm text-foreground/75 leading-relaxed">
               All donations are eligible for 50% tax exemption under Section 80G of the Indian Income Tax Act. Receipts are emailed within 7 working days.
             </p>
+          </div>
+
+          <div className="border border-border p-6 bg-muted/40">
+            <div className="eyebrow mb-2">Prefer giving every month?</div>
+            <p className="text-sm text-foreground/75 mb-4">Become a recurring sponsor — from ₹500/month. Sponsor a child, village or programme.</p>
+            <Link to="/sponsor" data-testid="donate-to-sponsor" className="btn-outline w-full">
+              <Heart className="w-4 h-4" /> Explore sponsorship
+            </Link>
           </div>
 
           <div className="border border-border p-6 bg-muted/40">

@@ -30,7 +30,7 @@ export default function News() {
                 </div>
                 <div className="mt-5">
                   <div className="text-[11px] tracking-[0.25em] uppercase text-secondary font-bold mb-2">{n.author}</div>
-                  <h3 className="font-serif text-2xl text-primary leading-snug group-hover:underline underline-offset-4">{n.title}</h3>
+                  <h3 className="font-serif text-2xl text-ink leading-snug group-hover:underline underline-offset-4">{n.title}</h3>
                   <p className="mt-3 text-sm text-foreground/75 line-clamp-3">{n.excerpt}</p>
                 </div>
               </Link>

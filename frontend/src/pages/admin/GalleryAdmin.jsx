@@ -36,7 +36,7 @@ export default function GalleryAdmin() {
     <div data-testid="admin-gallery">
       <div>
         <div className="eyebrow mb-2">Content</div>
-        <h1 className="font-serif text-4xl text-primary">Gallery</h1>
+        <h1 className="font-serif text-4xl text-ink">Gallery</h1>
       </div>
 
       <form onSubmit={add} className="mt-8 bg-card border border-border p-6 grid grid-cols-1 md:grid-cols-12 gap-4">

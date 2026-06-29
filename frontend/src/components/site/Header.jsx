@@ -6,10 +6,10 @@ const links = [
   { to: "/", label: "Home" },
   { to: "/about", label: "About" },
   { to: "/projects", label: "Projects" },
+  { to: "/sponsor", label: "Sponsor" },
   { to: "/news", label: "News" },
   { to: "/team", label: "Team" },
   { to: "/gallery", label: "Gallery" },
-  { to: "/get-involved", label: "Get Involved" },
   { to: "/contact", label: "Contact" },
 ];
 
@@ -29,7 +29,7 @@ export default function Header() {
             className="w-11 h-11 object-cover rounded-full ring-1 ring-border"
           />
           <div className="leading-tight">
-            <div className="font-serif text-lg font-semibold text-primary">Praja Pragati Trust</div>
+            <div className="font-serif text-lg font-semibold text-ink">Praja Pragati Trust</div>
             <div className="text-[10px] tracking-[0.25em] uppercase text-muted-foreground">Since 2014 • India</div>
           </div>
         </Link>
@@ -43,7 +43,7 @@ export default function Header() {
               data-testid={`nav-${l.label.toLowerCase().replace(/\s+/g, "-")}`}
               className={({ isActive }) =>
                 `text-sm font-medium transition-colors editorial-link ${
-                  isActive ? "text-primary" : "text-foreground/70 hover:text-primary"
+                  isActive ? "text-ink" : "text-foreground/70 hover:text-ink"
                 }`
               }
             >
@@ -78,7 +78,7 @@ export default function Header() {
                 onClick={() => setOpen(false)}
                 data-testid={`mobile-nav-${l.label.toLowerCase().replace(/\s+/g, "-")}`}
                 className={({ isActive }) =>
-                  `text-base ${isActive ? "text-primary font-semibold" : "text-foreground/80"}`
+                  `text-base ${isActive ? "text-ink font-semibold" : "text-foreground/80"}`
                 }
               >
                 {l.label}

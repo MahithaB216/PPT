@@ -39,7 +39,7 @@ export default function NewsAdmin() {
       <div className="flex items-center justify-between">
         <div>
           <div className="eyebrow mb-2">Content</div>
-          <h1 className="font-serif text-4xl text-primary">News & Stories</h1>
+          <h1 className="font-serif text-4xl text-ink">News & Stories</h1>
         </div>
         <button data-testid="new-news-btn" onClick={() => setEditing({ ...empty })} className="btn-primary"><Plus className="w-4 h-4" /> New post</button>
       </div>
@@ -57,7 +57,7 @@ export default function NewsAdmin() {
           <tbody>
             {list.map((n) => (
               <tr key={n.id} data-testid={`news-row-${n.id}`} className="border-t border-border">
-                <td className="px-5 py-3 font-medium text-primary">{n.title}</td>
+                <td className="px-5 py-3 font-medium text-ink">{n.title}</td>
                 <td className="px-5 py-3">{n.author}</td>
                 <td className="px-5 py-3">{n.published ? <span className="pill pill-ongoing">Published</span> : <span className="pill pill-upcoming">Draft</span>}</td>
                 <td className="px-5 py-3">
@@ -77,7 +77,7 @@ export default function NewsAdmin() {
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setEditing(null)}>
           <div className="bg-card border border-border w-full max-w-2xl max-h-[90vh] overflow-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-5 border-b border-border">
-              <h2 className="font-serif text-2xl text-primary">{editing.id ? "Edit story" : "New story"}</h2>
+              <h2 className="font-serif text-2xl text-ink">{editing.id ? "Edit story" : "New story"}</h2>
               <button onClick={() => setEditing(null)} className="p-2 hover:bg-muted"><X className="w-4 h-4" /></button>
             </div>
             <div className="p-6 space-y-4">

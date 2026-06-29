@@ -6,7 +6,7 @@ export default function PageHero({ eyebrow, title, subtitle, image, testId }) {
       <div className="container-edge grid grid-cols-1 md:grid-cols-12 gap-10 py-16 md:py-24 items-center">
         <div className="md:col-span-7">
           {eyebrow && <div className="eyebrow mb-5">{eyebrow}</div>}
-          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.05] text-primary">
+          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.05] text-ink">
             {title}
           </h1>
           {subtitle && (

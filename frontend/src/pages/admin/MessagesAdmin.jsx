@@ -30,7 +30,7 @@ export default function MessagesAdmin() {
     <div data-testid="admin-messages">
       <div>
         <div className="eyebrow mb-2">Inbox</div>
-        <h1 className="font-serif text-4xl text-primary">Contact submissions</h1>
+        <h1 className="font-serif text-4xl text-ink">Contact submissions</h1>
       </div>
 
       <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -48,7 +48,7 @@ export default function MessagesAdmin() {
                 } ${!m.read ? "border-l-4 border-l-secondary" : ""}`}
               >
                 <div className="flex items-center justify-between">
-                  <div className="font-medium text-primary truncate">{m.name}</div>
+                  <div className="font-medium text-ink truncate">{m.name}</div>
                   <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{new Date(m.created_at).toLocaleDateString()}</div>
                 </div>
                 <div className="text-xs text-muted-foreground">{m.email}</div>
@@ -70,7 +70,7 @@ export default function MessagesAdmin() {
             <div className="p-7">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="font-serif text-2xl text-primary">{selected.subject || "(No subject)"}</h2>
+                  <h2 className="font-serif text-2xl text-ink">{selected.subject || "(No subject)"}</h2>
                   <div className="text-sm text-muted-foreground mt-1">From <span className="text-foreground font-medium">{selected.name}</span> &lt;{selected.email}&gt; {selected.phone && `· ${selected.phone}`}</div>
                   <div className="text-xs text-muted-foreground mt-1">{new Date(selected.created_at).toLocaleString()}</div>
                 </div>

@@ -72,7 +72,7 @@ export default function SiteAdmin() {
       <div className="flex items-center justify-between">
         <div>
           <div className="eyebrow mb-2">Settings</div>
-          <h1 className="font-serif text-4xl text-primary">Site Content</h1>
+          <h1 className="font-serif text-4xl text-ink">Site Content</h1>
         </div>
         <button data-testid="site-save" onClick={save} disabled={saving} className="btn-primary">
           <Save className="w-4 h-4" /> {saving ? "Saving…" : "Save changes"}
@@ -82,7 +82,7 @@ export default function SiteAdmin() {
       <div className="mt-8 space-y-8">
         {SECTIONS.map((s) => (
           <div key={s.title} className="bg-card border border-border p-6">
-            <h2 className="font-serif text-2xl text-primary mb-5">{s.title}</h2>
+            <h2 className="font-serif text-2xl text-ink mb-5">{s.title}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {s.fields.map((f) => (
                 <div key={f.k} className={f.textarea ? "md:col-span-2" : ""}>

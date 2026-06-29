@@ -45,9 +45,9 @@ export default function GetInvolved() {
         {ways.map((w) => (
           <div key={w.title} className="border border-border p-8 bg-card flex flex-col">
             <w.icon className="w-7 h-7 text-secondary" />
-            <h3 className="mt-5 font-serif text-3xl text-primary">{w.title}</h3>
+            <h3 className="mt-5 font-serif text-3xl text-ink">{w.title}</h3>
             <p className="mt-3 text-sm text-foreground/75 leading-relaxed flex-1">{w.text}</p>
-            <Link to={w.to} data-testid={w.testId} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary editorial-link">
+            <Link to={w.to} data-testid={w.testId} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-ink editorial-link">
               {w.cta} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
