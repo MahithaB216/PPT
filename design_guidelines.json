@@ -1,0 +1,182 @@
+{
+  "project_name": "PPT India Inspired NGO Platform",
+  "theme": "light",
+  "archetype": "1 (Organic & Earthy)",
+  "aesthetic_goals": [
+    "Trustworthy",
+    "Professional",
+    "Grassroots-authentic",
+    "World-class polished",
+    "Warm earthy editorial"
+  ],
+  "colors": {
+    "css_variables": {
+      "--background": "45 29% 97%",
+      "--foreground": "45 3% 17%",
+      "--primary": "146 48% 14%",
+      "--primary-foreground": "0 0% 100%",
+      "--secondary": "13 54% 51%",
+      "--secondary-foreground": "0 0% 100%",
+      "--accent": "33 63% 60%",
+      "--accent-foreground": "45 3% 17%",
+      "--muted": "43 20% 87%",
+      "--muted-foreground": "45 4% 36%",
+      "--border": "43 20% 80%",
+      "--card": "0 0% 100%",
+      "--card-foreground": "45 3% 17%",
+      "--status-ongoing-bg": "146 30% 91%",
+      "--status-ongoing-text": "146 48% 14%",
+      "--status-completed-bg": "13 40% 92%",
+      "--status-completed-text": "13 54% 51%",
+      "--status-upcoming-bg": "33 50% 94%",
+      "--status-upcoming-text": "33 63% 60%"
+    },
+    "hex_reference": {
+      "forest_green": "#133621",
+      "terracotta": "#C85A3C",
+      "cream": "#F7F5F0",
+      "charcoal": "#2D2C2A",
+      "warm_amber": "#D9A05B"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Fraunces, serif",
+      "body": "Manrope, sans-serif"
+    },
+    "scales": {
+      "h1": "text-5xl sm:text-6xl lg:text-7xl font-normal tracking-tight leading-none text-forest_green",
+      "h2": "text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight leading-tight",
+      "h3": "text-2xl sm:text-3xl font-medium leading-snug",
+      "h4": "text-xl font-medium",
+      "body": "text-base leading-relaxed text-charcoal/80",
+      "small": "text-sm tracking-[0.2em] uppercase font-bold text-terracotta"
+    },
+    "rules": [
+      "Avoid default Inter/Roboto.",
+      "Use tight letter spacing for headings.",
+      "Use loose line-height for body text.",
+      "Never center-align large paragraphs."
+    ]
+  },
+  "layout_and_spacing": {
+    "spacing_system": "Generous spacing. Use py-20 to py-32 for sections. Gap-8 to gap-16 for grids.",
+    "border_radius": "Use rounded-none or minimal rounded-sm for subtle softening. Keep it earthy and structured, like print.",
+    "hero_section": "Asymmetric layout. Text on left with rich green bg or cream bg, massive high-res image on right. Subtle paper noise texture overlay.",
+    "card_style": "Editorial style. No heavy drop shadows. 1px border (#DCD7CC) or pure flat on cream background. High quality images are the focal point."
+  },
+  "ui_components": {
+    "buttons": {
+      "primary": "bg-forest_green text-white hover:bg-forest_green/90 transition-colors rounded-none px-8 py-4 font-medium",
+      "secondary": "bg-terracotta text-white hover:bg-terracotta/90 transition-colors rounded-none px-8 py-4 font-medium",
+      "outline": "border-2 border-forest_green text-forest_green hover:bg-forest_green hover:text-white transition-colors rounded-none px-8 py-4"
+    },
+    "status_pills": "rounded-full px-4 py-1 text-xs font-bold uppercase tracking-widest inline-flex items-center",
+    "navigation": "Solid cream background or glassmorphism (bg-cream/90 backdrop-blur-md) with 1px border-b. Nav links in Manrope, bold CTA button.",
+    "admin_panel": "Professional, clean. Cream background for sidebar, white for main content area. Shadcn tables with tight spacing. High contrast for readability."
+  },
+  "media": {
+    "visual_effects": {
+      "texture": "Add a subtle CSS or SVG noise/grain overlay (opacity 5-10%) on backgrounds to give it a 'grassroots authentic' paper feel.",
+      "overlays": "Use max bg-black/40 on hero images for text contrast, or gradient overlays."
+    },
+    "images": [
+      {
+        "category": "hero_community",
+        "url": "https://images.unsplash.com/photo-1707721690544-781fe6ede937?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHw0fHx2b2x1bnRlZXIlMjBoZWxwaW5nJTIwaW5kaWElMjBydXJhbHxlbnwwfHx8fDE3ODI3NTI2MDN8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Group of women in a field - perfect for hero or impact section"
+      },
+      {
+        "category": "kids_education",
+        "url": "https://images.unsplash.com/photo-1489942986787-cded4ecf962e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MDV8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjB2aWxsYWdlJTIwc2Nob29sJTIwY2hpbGRyZW58ZW58MHx8fHwxNzgyNzUyNjAzfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Boys hugging and laughing - education or community project cover"
+      },
+      {
+        "category": "environment_planting",
+        "url": "https://images.unsplash.com/photo-1598335624134-5bceb5de202d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwxfHxwbGFudGluZyUyMHRyZWVzJTIwY29tbXVuaXR5fGVufDB8fHx8MTc4Mjc1MjYwM3ww&ixlib=rb-4.1.0&q=85",
+        "description": "People planting in field - environment project cover"
+      },
+      {
+        "category": "village_community",
+        "url": "https://images.unsplash.com/photo-1766224242779-063be965105c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MDV8MHwxfHNlYXJjaHw0fHxpbmRpYW4lMjB2aWxsYWdlJTIwc2Nob29sJTIwY2hpbGRyZW58ZW58MHx8fHwxNzgyNzUyNjAzfDA&ixlib=rb-4.1.0&q=85",
+        "description": "Gathering outside thatched roof homes - about us or history section"
+      },
+      {
+        "category": "nature_detail",
+        "url": "https://images.unsplash.com/photo-1622383563227-04401ab4e5ea?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwzfHxwbGFudGluZyUyMHRyZWVzJTIwY29tbXVuaXR5fGVufDB8fHx8MTc4Mjc1MjYwM3ww&ixlib=rb-4.1.0&q=85",
+        "description": "Close up hands planting seedling - perfect for secondary storytelling image"
+      },
+      {
+        "category": "sponsor_logo_1",
+        "url": "https://images.unsplash.com/photo-1705988142466-e468bc654eeb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2Mzl8MHwxfHNlYXJjaHwxfHxjb21wYW55JTIwbG9nbyUyMHdoaXRlJTIwYmFja2dyb3VuZHxlbnwwfHx8fDE3ODI2Nzc3ODd8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Placeholder for corporate partner logos"
+      },
+      {
+        "category": "sponsor_logo_2",
+        "url": "https://images.pexels.com/photos/26576975/pexels-photo-26576975.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Placeholder for media partner logos"
+      }
+    ]
+  },
+  "pages": {
+    "homepage": {
+      "sections": [
+        "Hero banner: Mission statement overlay (Fraunces), primary CTA 'Donate', secondary CTA 'Our Projects'",
+        "Impact Stats: 4-column counters with large typography, animated on scroll",
+        "Featured Projects: 3-column grid of project cards with status pills",
+        "Testimonials/Stories: Image on left, quote (Fraunces italic) on right",
+        "Trust Signals: Strip of sponsor/partner logos (grayscale)",
+        "Newsletter & Footer: Terracotta or Forest Green deep background"
+      ]
+    },
+    "projects": {
+      "features": [
+        "Tabbed filters: Ongoing (Green pill), Completed (Terracotta pill), Upcoming (Amber pill)",
+        "Grid layout for project cards",
+        "Project card details: Cover image, title, location, beneficiaries count, status badge"
+      ]
+    },
+    "project_detail": {
+      "features": [
+        "Massive hero image with project title and status",
+        "Impact metrics strip below hero",
+        "Story text using large serif intro paragraph",
+        "Gallery grid",
+        "Sticky 'Donate to this project' CTA bar at the bottom"
+      ]
+    },
+    "about_and_team": {
+      "features": [
+        "Mission, vision, and history timeline",
+        "Team grid: Leadership, board, volunteers with high-quality authentic portraits"
+      ]
+    },
+    "contact": {
+      "features": [
+        "Split layout: Map/Offices info vs Shadcn Form",
+        "Form submissions saved to admin backend"
+      ]
+    },
+    "donate": {
+      "features": [
+        "Razorpay integration button (Prominent)",
+        "Bank/UPI details fallback in a clean UI card",
+        "Prominent 80G tax exemption info badge/banner for trust"
+      ]
+    },
+    "admin_dashboard": {
+      "features": [
+        "JWT Auth Login screen",
+        "Sidebar navigation (Projects, News, Team, Banner, Inbox)",
+        "Main area: Quick stats and metrics",
+        "CMS Projects: CRUD interface, status toggles (Ongoing/Completed)",
+        "Shadcn data tables and forms for clean management UI"
+      ]
+    }
+  },
+  "technical_requirements": {
+    "components": "Use pure HTML/Tailwind for marketing pages to ensure unique editorial look. Use Shadcn exclusively for Admin CMS and complex forms.",
+    "testing": "All interactive and key informational elements MUST include a data-testid attribute (e.g., data-testid='donate-button').",
+    "motion": "Subtle micro-animations. Fade up on scroll, smooth image scale on hover."
+  }
+}
