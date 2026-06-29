@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "sonner";
@@ -6,6 +6,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import PublicLayout from "@/components/site/PublicLayout";
 import AdminLayout from "@/components/admin/AdminLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import SplashScreen from "@/components/site/SplashScreen";
 
 import Home from "@/pages/Home";
 import About from "@/pages/About";
@@ -31,6 +32,28 @@ import MessagesAdmin from "@/pages/admin/MessagesAdmin";
 import SponsorshipsAdmin from "@/pages/admin/SponsorshipsAdmin";
 
 function App() {
+  const isAdminPath =
+    typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+
+  const [showSplash, setShowSplash] = useState(() => {
+    if (typeof window === "undefined") return false;
+    if (isAdminPath) return false;
+    try {
+      return !sessionStorage.getItem("ppt_splash_seen");
+    } catch {
+      return true;
+    }
+  });
+
+  const handleEnter = () => {
+    try {
+      sessionStorage.setItem("ppt_splash_seen", "1");
+    } catch {
+      /* noop */
+    }
+    setShowSplash(false);
+  };
+
   return (
     <AuthProvider>
       <BrowserRouter>
@@ -70,6 +93,7 @@ function App() {
           </Route>
         </Routes>
       </BrowserRouter>
+      {showSplash && <SplashScreen onEnter={handleEnter} />}
     </AuthProvider>
   );
 }
