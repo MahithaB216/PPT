@@ -1,0 +1,82 @@
+import React from "react";
+import { NavLink, Outlet, Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import {
+  LayoutDashboard,
+  FolderKanban,
+  Newspaper,
+  Users,
+  Image as ImageIcon,
+  Settings,
+  Inbox,
+  LogOut,
+  ExternalLink,
+} from "lucide-react";
+
+const items = [
+  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/admin/projects", label: "Projects", icon: FolderKanban },
+  { to: "/admin/news", label: "News", icon: Newspaper },
+  { to: "/admin/team", label: "Team", icon: Users },
+  { to: "/admin/gallery", label: "Gallery", icon: ImageIcon },
+  { to: "/admin/site", label: "Site Settings", icon: Settings },
+  { to: "/admin/messages", label: "Inbox", icon: Inbox },
+];
+
+export default function AdminLayout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/admin/login");
+  };
+
+  return (
+    <div className="min-h-screen bg-muted/30 flex">
+      <aside data-testid="admin-sidebar" className="w-72 shrink-0 border-r border-border bg-background flex flex-col">
+        <div className="p-6 border-b border-border">
+          <Link to="/admin" className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-serif font-semibold">P</div>
+            <div>
+              <div className="font-serif text-base font-semibold text-primary">PPT Admin</div>
+              <div className="text-[10px] tracking-[0.25em] uppercase text-muted-foreground">Control Panel</div>
+            </div>
+          </Link>
+        </div>
+        <nav className="flex-1 p-4 space-y-1">
+          {items.map(({ to, label, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              data-testid={`admin-nav-${label.toLowerCase().replace(/\s+/g, "-")}`}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2.5 text-sm rounded-sm transition-colors ${
+                  isActive ? "bg-primary text-primary-foreground" : "text-foreground/80 hover:bg-muted"
+                }`
+              }
+            >
+              <Icon className="w-4 h-4" /> {label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="p-4 border-t border-border space-y-2">
+          <Link to="/" target="_blank" data-testid="admin-view-site" className="flex items-center gap-2 text-xs text-muted-foreground hover:text-primary">
+            <ExternalLink className="w-3.5 h-3.5" /> View site
+          </Link>
+          <div className="text-xs text-muted-foreground">Signed in as<br /><span className="font-medium text-foreground">{user?.email}</span></div>
+          <button data-testid="admin-logout" onClick={handleLogout} className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs uppercase tracking-wider border border-border hover:bg-muted">
+            <LogOut className="w-3.5 h-3.5" /> Logout
+          </button>
+        </div>
+      </aside>
+
+      <main className="flex-1 min-w-0">
+        <div className="p-8 md:p-10">
+          <Outlet />
+        </div>
+      </main>
+    </div>
+  );
+}
