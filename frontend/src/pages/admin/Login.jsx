@@ -31,7 +31,11 @@ export default function AdminLogin() {
     <div data-testid="admin-login-page" className="min-h-screen flex items-center justify-center bg-muted/40 p-6">
       <div className="w-full max-w-md bg-card border border-border p-10">
         <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-serif font-semibold">P</div>
+          <img
+            src="https://pptindia.org/wp-content/uploads/2024/07/cropped-PPT-Logo.jpg"
+            alt="PPT India"
+            className="w-12 h-12 object-cover rounded-full ring-1 ring-border"
+          />
           <div>
             <div className="font-serif text-xl text-primary">PPT Admin</div>
             <div className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground">Control Panel</div>

@@ -23,9 +23,11 @@ export default function Header() {
     >
       <div className="container-edge flex items-center justify-between py-4">
         <Link to="/" data-testid="logo-link" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-serif text-lg font-semibold">
-            P
-          </div>
+          <img
+            src="https://pptindia.org/wp-content/uploads/2024/07/cropped-PPT-Logo.jpg"
+            alt="Praja Pragati Trust"
+            className="w-11 h-11 object-cover rounded-full ring-1 ring-border"
+          />
           <div className="leading-tight">
             <div className="font-serif text-lg font-semibold text-primary">Praja Pragati Trust</div>
             <div className="text-[10px] tracking-[0.25em] uppercase text-muted-foreground">Since 2014 • India</div>

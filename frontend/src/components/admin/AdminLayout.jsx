@@ -37,7 +37,11 @@ export default function AdminLayout() {
       <aside data-testid="admin-sidebar" className="w-72 shrink-0 border-r border-border bg-background flex flex-col">
         <div className="p-6 border-b border-border">
           <Link to="/admin" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-serif font-semibold">P</div>
+            <img
+              src="https://pptindia.org/wp-content/uploads/2024/07/cropped-PPT-Logo.jpg"
+              alt="PPT India"
+              className="w-10 h-10 object-cover rounded-full ring-1 ring-border"
+            />
             <div>
               <div className="font-serif text-base font-semibold text-primary">PPT Admin</div>
               <div className="text-[10px] tracking-[0.25em] uppercase text-muted-foreground">Control Panel</div>

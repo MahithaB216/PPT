@@ -14,9 +14,11 @@ export default function Footer() {
       <div className="container-edge py-16 grid grid-cols-1 md:grid-cols-12 gap-10">
         <div className="md:col-span-5">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-primary-foreground text-primary flex items-center justify-center font-serif text-xl font-semibold">
-              P
-            </div>
+            <img
+              src="https://pptindia.org/wp-content/uploads/2024/07/cropped-PPT-Logo.jpg"
+              alt="Praja Pragati Trust"
+              className="w-14 h-14 object-cover rounded-full ring-1 ring-primary-foreground/30 bg-primary-foreground"
+            />
             <div>
               <div className="font-serif text-2xl">Praja Pragati Trust</div>
               <div className="text-[11px] tracking-[0.3em] uppercase opacity-70">Empowering Communities</div>
