@@ -57,7 +57,7 @@ class TestAuth:
         data = r.json()
         assert "token" in data and len(data["token"]) > 0
         assert data["user"]["email"] == ADMIN_EMAIL
-        assert data["user"]["role"] == "admin"
+        assert data["user"]["role"] == "super_admin"
 
     def test_login_wrong_password(self, client):
         r = client.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": "wrong-pw"})

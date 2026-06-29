@@ -1,0 +1,54 @@
+{
+  "summary": "Phase 2 backend + frontend smoke testing. 68/69 backend tests passing (40 regression + 28/29 new Phase 2 tests). One critical SEO routing bug: /sitemap.xml and /robots.txt are reachable on backend internal port (8001) but NOT through the public URL because the Kubernetes ingress only routes /api/* to backend. One backend 500 bug in POST /api/users was found and FIXED (ObjectId not popped from insert result). Frontend public pages (/events, /volunteer, /csr, /reports) all render with seeded content. Homepage renders hero, mission, all sections.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "/sitemap.xml + /robots.txt", "issue": "Endpoints work on localhost:8001 but ingress only routes /api/* to backend, so external SEO crawlers get the React HTML shell instead of sitemap/robots. Need to mount them under /api/ (e.g., /api/sitemap.xml) and have the frontend serve a static redirect/proxy, OR configure ingress to forward these specific paths to backend.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "/sitemap.xml", "issue": "PUBLIC_BACKEND_URL appears empty → all <loc> entries are relative ('/events' instead of full URL). Should use REACT_APP_BACKEND_URL or hardcoded site URL."},
+      {"endpoint": "GET /api/files/{path}", "issue": "Not directly tested (requires successful upload first). Emergent storage upload was not exercised; only auth-gate + mime validation verified."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Homepage Impact Stats Band", "issue": "Impact stat numbers render as '0+' at first paint even though /api/config returns correct values (stat_families=12000, stat_children=15000, etc). Likely a counter-animation starting from 0 that never re-runs after config loads, OR cfg is null on first render and CountUp doesn't update on prop change. Verify the count-up component re-triggers when cfg arrives.", "selector": ".stat-value / impact-band", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Splash screen + nav mega-menu", "issue": "Splash screen overlay (data-testid='splash-screen') intercepts pointer events on initial load and prevents hover/click on the Header for ~2.5s. Verify splash is dismissable by click + auto-dismisses after a short timer.", "affected_selectors": ["[data-testid=splash-screen]", "[data-testid=nav-work]", "[data-testid=nav-involve]"]}
+    ],
+    "design_issues": [
+      {"screen": "Homepage", "issues": ["Splash screen is solid dark green; ensure brand colour intent and keyboard ESC dismiss"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/test_phase2.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "FIX SEO routing: expose /sitemap.xml and /robots.txt through the public URL. Easiest path — add API-prefixed aliases (/api/sitemap.xml + /api/robots.txt) AND keep root paths for local; then configure your hosting/CDN to forward /sitemap.xml & /robots.txt to backend, OR generate them as static files in the React public/ folder at build time.",
+    "FIX Homepage impact band: ensure CountUp/animated counter re-runs when site config arrives (key on cfg or useEffect dep on cfg). Currently displays '0+' permanently for new visitors.",
+    "Set PUBLIC_BACKEND_URL env so sitemap entries are absolute URLs.",
+    "Verify splash screen does not block first hover/click on the header mega-menu (auto-dismiss after 1s or close on outside click).",
+    "Recommend a self-test: log in as admin, open /admin/users, create an editor, then log in as that editor and confirm /admin/users + /admin/audit return 403 (UI route guard)."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1431 lines — recommend splitting into modules (routers/, models/, seed/) for maintainability.",
+    "POST /api/users had a MongoDB ObjectId serialization bug (insert_one mutates the dict with _id). Fixed inline by popping _id before return. Audit other endpoints that return the inserted dict directly to ensure _id is popped (most CRUD endpoints already do).",
+    "SEO endpoints (sitemap/robots) registered on the app (not the /api router) but ingress only proxies /api/*. Either mount under /api or pre-generate as static.",
+    "Counter on impact band — guard against null cfg or use key={cfg?.id} so React resets the counter when config arrives.",
+    "Splash screen at startup blocks accessibility/interaction for ~2.5s; risk for SEO/Lighthouse and screen readers."
+  ],
+  "updated_files": [
+    "/app/backend/server.py (popped _id from POST /api/users response)",
+    "/app/backend/tests/backend_test.py (fixed role assertion: admin → super_admin)",
+    "/app/backend/tests/test_phase2.py (new Phase 2 test suite)"
+  ],
+  "success_rate": {"backend": "98.5% (68/69)", "frontend": "~80% — public pages render; homepage stats + mega-menu hover blocked by splash"},
+  "test_credentials": "admin@pptindia.org / PPTAdmin@2026 (role super_admin)",
+  "seed_data_creation": "Confirmed seeds: 7+ projects, 4+ news, 4 events, 4 volunteer opps, 6 docs, 3 testimonials, 5 partners, config with founded_year=1983 + 9 aims + real contact info.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend Phase 2 suite is comprehensive (test_phase2.py covers Events/Volunteers/Documents/Testimonials/Partners/CSR/Roles/Audit/SEO/Stats). One known failing test: TestSEO.test_sitemap_public_url_reachable — fails until the ingress / public URL serves /sitemap.xml from backend. After fix, also re-validate homepage impact band stats render real numbers, not 0+.",
+  "rca of the issue": "POST /api/users 500 — pymongo insert_one() adds the BSON ObjectId to the input dict in-place; the endpoint returned the dict without popping _id. FastAPI/pydantic json encoder cannot serialize ObjectId → 500. Fix: new.pop('_id', None) before return. SEO sitemap/robots not externally reachable — they're registered on app (root) not on the /api router; the platform's ingress only proxies /api/* to the backend service, so the root paths fall through to the React app which returns index.html."
+}

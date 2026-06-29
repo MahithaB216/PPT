@@ -44,11 +44,12 @@ export default function Footer() {
           <div className="text-[11px] tracking-[0.3em] uppercase opacity-70 mb-4">Explore</div>
           <ul className="space-y-3 text-sm">
             <li><Link to="/about" className="opacity-90 hover:opacity-100 editorial-link">About Us</Link></li>
-            <li><Link to="/projects" className="opacity-90 hover:opacity-100 editorial-link">Our Projects</Link></li>
+            <li><Link to="/projects" className="opacity-90 hover:opacity-100 editorial-link">Projects</Link></li>
+            <li><Link to="/events" className="opacity-90 hover:opacity-100 editorial-link">Events</Link></li>
             <li><Link to="/team" className="opacity-90 hover:opacity-100 editorial-link">Leadership</Link></li>
             <li><Link to="/news" className="opacity-90 hover:opacity-100 editorial-link">News & Stories</Link></li>
             <li><Link to="/gallery" className="opacity-90 hover:opacity-100 editorial-link">Gallery</Link></li>
-            <li><Link to="/get-involved" className="opacity-90 hover:opacity-100 editorial-link">Get Involved</Link></li>
+            <li><Link to="/reports" className="opacity-90 hover:opacity-100 editorial-link">Annual Reports</Link></li>
           </ul>
         </div>
 

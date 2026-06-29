@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api, { formatApiError } from "@/lib/api";
+import UploadField from "@/components/admin/UploadField";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -83,7 +84,9 @@ export default function NewsAdmin() {
             <div className="p-6 space-y-4">
               <FieldRow label="Title"><input data-testid="news-title" value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} className="adm-input2" /></FieldRow>
               <FieldRow label="Author"><input data-testid="news-author" value={editing.author || ""} onChange={(e) => setEditing({ ...editing, author: e.target.value })} className="adm-input2" /></FieldRow>
-              <FieldRow label="Cover image URL"><input data-testid="news-cover" value={editing.cover_image || ""} onChange={(e) => setEditing({ ...editing, cover_image: e.target.value })} className="adm-input2" /></FieldRow>
+              <FieldRow label="Cover image">
+                <UploadField value={editing.cover_image} onChange={(url) => setEditing({ ...editing, cover_image: url })} accept="image/*" testId="news-cover" />
+              </FieldRow>
               <FieldRow label="Excerpt"><textarea data-testid="news-excerpt" rows={2} value={editing.excerpt || ""} onChange={(e) => setEditing({ ...editing, excerpt: e.target.value })} className="adm-input2" /></FieldRow>
               <FieldRow label="Body"><textarea data-testid="news-body" rows={10} value={editing.body || ""} onChange={(e) => setEditing({ ...editing, body: e.target.value })} className="adm-input2" /></FieldRow>
               <label className="inline-flex items-center gap-2 text-sm">

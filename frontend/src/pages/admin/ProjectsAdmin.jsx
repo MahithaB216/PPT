@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api, { formatApiError } from "@/lib/api";
+import UploadField from "@/components/admin/UploadField";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -134,8 +135,8 @@ export default function ProjectsAdmin() {
                   <input data-testid="proj-beneficiaries" type="number" value={editing.beneficiaries || 0} onChange={(e) => setEditing({ ...editing, beneficiaries: e.target.value })} className="adm-input" />
                 </Field>
               </div>
-              <Field label="Cover image URL">
-                <input data-testid="proj-cover" value={editing.cover_image || ""} onChange={(e) => setEditing({ ...editing, cover_image: e.target.value })} className="adm-input" />
+              <Field label="Cover image">
+                <UploadField value={editing.cover_image} onChange={(url) => setEditing({ ...editing, cover_image: url })} accept="image/*" testId="proj-cover" />
               </Field>
               <Field label="Short description">
                 <textarea data-testid="proj-short" rows={2} value={editing.short_description || ""} onChange={(e) => setEditing({ ...editing, short_description: e.target.value })} className="adm-input" />
