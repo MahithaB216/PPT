@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import api, { formatApiError } from "@/lib/api";
 import UploadField from "@/components/admin/UploadField";
+import ExportButtons from "@/components/admin/ExportButtons";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -8,8 +9,10 @@ import { toast } from "sonner";
  * Generic CRUD admin page used for Events, Testimonials, Partners, Documents,
  * Volunteer Opportunities. Schema defined by `fields` prop. Keeps the admin
  * surface consistent and DRY.
+ *
+ * Optional exportConfig: { filename, title, columns } enables CSV/PDF export.
  */
-export default function CrudAdmin({ title, eyebrow, endpoint, fields, columns, emptyTemplate, sortBy = "created_at" }) {
+export default function CrudAdmin({ title, eyebrow, endpoint, fields, columns, emptyTemplate, sortBy = "created_at", exportConfig }) {
   const [list, setList] = useState([]);
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -52,10 +55,21 @@ export default function CrudAdmin({ title, eyebrow, endpoint, fields, columns, e
     <div data-testid={`admin-${endpoint.replace(/\//g, "-")}`}>
       <div className="flex items-center justify-between">
         <div>
-          <div className="eyebrow mb-2">{eyebrow}</div>
-          <h1 className="font-serif text-4xl text-ink">{title}</h1>
+          {eyebrow && <div className="eyebrow mb-2">{eyebrow}</div>}
+          {title && <h1 className="font-serif text-4xl text-ink">{title}</h1>}
         </div>
-        <button data-testid="crud-new" onClick={startNew} className="btn-primary"><Plus className="w-4 h-4" /> New</button>
+        <div className="flex items-center gap-3">
+          {exportConfig && (
+            <ExportButtons
+              filename={exportConfig.filename}
+              title={exportConfig.title || title}
+              rows={list}
+              columns={exportConfig.columns}
+              testId={`${exportConfig.filename}-export`}
+            />
+          )}
+          <button data-testid="crud-new" onClick={startNew} className="btn-primary"><Plus className="w-4 h-4" /> New</button>
+        </div>
       </div>
 
       <div className="mt-8 bg-card border border-border">

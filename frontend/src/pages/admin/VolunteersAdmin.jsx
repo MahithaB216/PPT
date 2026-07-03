@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import api from "@/lib/api";
 import CrudAdmin from "@/components/admin/CrudAdmin";
+import ExportButtons from "@/components/admin/ExportButtons";
 import { toast } from "sonner";
 import { Mail, Phone, Trash2, Check } from "lucide-react";
 
@@ -38,6 +39,26 @@ function Applications() {
 
   return (
     <div className="bg-card border border-border">
+      <div className="p-4 border-b border-border flex items-center justify-end">
+        <ExportButtons
+          filename="ppt-volunteer-applications"
+          title="Volunteer applications"
+          rows={list}
+          testId="vol-export"
+          columns={[
+            { key: "name", label: "Name" },
+            { key: "email", label: "Email" },
+            { key: "phone", label: "Phone" },
+            { key: "city", label: "City" },
+            { key: "skills", label: "Skills" },
+            { key: "availability", label: "Availability" },
+            { key: "interest_area", label: "Interest area" },
+            { key: "message", label: "Message" },
+            { key: "status", label: "Status" },
+            { key: "created_at", label: "Received", format: (v) => v ? new Date(v).toLocaleString("en-IN") : "" },
+          ]}
+        />
+      </div>
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-left">
           <tr>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api from "@/lib/api";
+import ExportButtons from "@/components/admin/ExportButtons";
 import { Trash2, Mail, Phone, Heart } from "lucide-react";
 import { toast } from "sonner";
 
@@ -45,11 +46,30 @@ export default function SponsorshipsAdmin() {
           <div className="eyebrow mb-2">Recurring giving</div>
           <h1 className="font-serif text-4xl text-ink">Sponsorships</h1>
         </div>
-        <div className="bg-card border border-border px-5 py-4 inline-flex items-center gap-4">
-          <Heart className="w-5 h-5 text-secondary" />
-          <div>
-            <div className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground">Active monthly value</div>
-            <div className="font-serif text-2xl text-ink">₹{Math.round(totalMonthlyValue).toLocaleString()}</div>
+        <div className="flex items-center gap-4 flex-wrap">
+          <ExportButtons
+            filename="ppt-sponsorships"
+            title="Sponsorship pledges"
+            rows={list}
+            testId="spon-export"
+            columns={[
+              { key: "name", label: "Sponsor" },
+              { key: "email", label: "Email" },
+              { key: "phone", label: "Phone" },
+              { key: "tier", label: "Tier" },
+              { key: "amount", label: "Amount (₹)", format: (v) => (v || 0).toLocaleString() },
+              { key: "frequency", label: "Frequency" },
+              { key: "project_title", label: "Project" },
+              { key: "status", label: "Status" },
+              { key: "created_at", label: "Received", format: (v) => v ? new Date(v).toLocaleString("en-IN") : "" },
+            ]}
+          />
+          <div className="bg-card border border-border px-5 py-4 inline-flex items-center gap-4">
+            <Heart className="w-5 h-5 text-secondary" />
+            <div>
+              <div className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground">Active monthly value</div>
+              <div className="font-serif text-2xl text-ink">₹{Math.round(totalMonthlyValue).toLocaleString()}</div>
+            </div>
           </div>
         </div>
       </div>

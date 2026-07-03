@@ -31,6 +31,19 @@ export default function DocumentsAdmin() {
         { key: "year", label: "Year" },
         { key: "published", label: "Public", render: (v) => v ? "✓" : "—" },
       ]}
+      exportConfig={{
+        filename: "ppt-documents",
+        title: "Documents & reports",
+        columns: [
+          { key: "title", label: "Title" },
+          { key: "description", label: "Description" },
+          { key: "category", label: "Category" },
+          { key: "year", label: "Year" },
+          { key: "published", label: "Public" },
+          { key: "file_url", label: "File URL" },
+          { key: "created_at", label: "Added", format: (v) => v ? new Date(v).toLocaleDateString("en-IN") : "" },
+        ],
+      }}
     />
   );
 }

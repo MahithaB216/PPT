@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import api, { formatApiError } from "@/lib/api";
 import UploadField from "@/components/admin/UploadField";
+import ExportButtons from "@/components/admin/ExportButtons";
 import { Plus, Pencil, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -64,9 +65,29 @@ export default function ProjectsAdmin() {
           <div className="eyebrow mb-2">Content</div>
           <h1 className="font-serif text-4xl text-ink">Projects</h1>
         </div>
-        <button data-testid="new-project-btn" onClick={() => setEditing({ ...empty })} className="btn-primary">
-          <Plus className="w-4 h-4" /> New project
-        </button>
+        <div className="flex items-center gap-3">
+          <ExportButtons
+            filename="ppt-projects"
+            title="Projects register"
+            rows={list}
+            testId="proj-export"
+            columns={[
+              { key: "title", label: "Title" },
+              { key: "status", label: "Status" },
+              { key: "category", label: "Category" },
+              { key: "location", label: "Location" },
+              { key: "beneficiaries", label: "Beneficiaries", format: (v) => (v || 0).toLocaleString() },
+              { key: "budget", label: "Budget" },
+              { key: "funding_source", label: "Funding source" },
+              { key: "progress", label: "Progress %", format: (v) => `${v ?? 0}%` },
+              { key: "timeline_start", label: "Start" },
+              { key: "timeline_end", label: "End" },
+            ]}
+          />
+          <button data-testid="new-project-btn" onClick={() => setEditing({ ...empty })} className="btn-primary">
+            <Plus className="w-4 h-4" /> New project
+          </button>
+        </div>
       </div>
 
       <div className="mt-8 bg-card border border-border">
