@@ -1194,6 +1194,57 @@ async def list_audit_logs(limit: int = 100, user=Depends(require_super)):
     return await db.audit_logs.find({}, {"_id": 0}).sort("created_at", -1).to_list(limit)
 
 
+@api.get("/admin/analytics")
+async def admin_analytics(user=Depends(require_editor)):
+    """Time-series + breakdown analytics for the admin dashboard charts."""
+    now = datetime.now(timezone.utc)
+    days = 30
+    buckets = {(now - timedelta(days=i)).strftime("%Y-%m-%d"): {
+        "date": (now - timedelta(days=i)).strftime("%b %d"),
+        "sponsorships": 0, "volunteers": 0, "messages": 0,
+    } for i in range(days - 1, -1, -1)}
+
+    async def bucketize(coll: str, key: str):
+        cutoff = (now - timedelta(days=days)).isoformat()
+        async for d in db[coll].find({"created_at": {"$gte": cutoff}}, {"_id": 0, "created_at": 1}):
+            day = d["created_at"][:10]
+            if day in buckets:
+                buckets[day][key] += 1
+
+    await bucketize("sponsorships", "sponsorships")
+    await bucketize("volunteer_applications", "volunteers")
+    await bucketize("messages", "messages")
+
+    projects_by_status = []
+    for s in ("ongoing", "completed", "upcoming"):
+        projects_by_status.append({"status": s, "count": await db.projects.count_documents({"status": s})})
+
+    vol_by_status = []
+    for s in ("pending", "approved", "rejected"):
+        vol_by_status.append({"status": s, "count": await db.volunteer_applications.count_documents({"status": s})})
+
+    sponsor_by_status = []
+    for s in ("pending", "active", "cancelled"):
+        sponsor_by_status.append({"status": s, "count": await db.sponsorships.count_documents({"status": s})})
+
+    content_mix = [
+        {"name": "News", "count": await db.news.count_documents({})},
+        {"name": "Events", "count": await db.events.count_documents({})},
+        {"name": "Testimonials", "count": await db.testimonials.count_documents({})},
+        {"name": "Partners", "count": await db.partners.count_documents({})},
+        {"name": "Documents", "count": await db.documents.count_documents({})},
+        {"name": "Gallery", "count": await db.gallery.count_documents({})},
+    ]
+
+    return {
+        "timeseries": list(buckets.values()),
+        "projects_by_status": projects_by_status,
+        "volunteers_by_status": vol_by_status,
+        "sponsors_by_status": sponsor_by_status,
+        "content_mix": content_mix,
+    }
+
+
 # ---------- SEO: sitemap & robots ----------
 async def _build_sitemap() -> str:
     base = PUBLIC_BACKEND_URL.rstrip("/") if PUBLIC_BACKEND_URL else ""
